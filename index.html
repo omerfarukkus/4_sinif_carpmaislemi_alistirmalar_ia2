@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4. Sınıf Çarpma İşlemi Testi</title>
+
+<!-- React ve ReactDOM -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+<!-- Babel (JSX'i tarayıcıda çalıştırmak için) -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Font -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+body { font-family: 'Quicksand', sans-serif; }
+
+/* Mobil Safari için dokunma gecikmesini önleme */
+button { touch-action: manipulation; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// --- SVG İKONLAR (Harici kütüphane bağımlılığını kaldırmak için) ---
+const Icons = {
+RefreshCw: ({ className }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+),
+Check: ({ className }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="20 6 9 17 4 12"/></svg>
+),
+X: ({ className }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+),
+Award: ({ className }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+),
+Pencil: ({ className }) => (
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+)
+};
+
+const questions = [
+{ q: "89 x 9", a: 801 },
+{ q: "978 x 2", a: 1956 },
+{ q: "695 x 5", a: 3475 },
+{ q: "596 x 4", a: 2384 },
+{ q: "467 x 8", a: 3736 },
+{ q: "504 x 3", a: 1512 },
+{ q: "236 x 4", a: 944 },
+{ q: "192 x 5", a: 960 },
+{ q: "314 x 6", a: 1884 },
+{ q: "436 x 7", a: 3052 },
+{ q: "373 x 6", a: 2238 },
+{ q: "364 x 5", a: 1820 },
+];
+
+const generateOptions = (correctAnswer) => {
+const options = new Set([correctAnswer]);
+while (options.size < 4) {
+const offset = Math.floor(Math.random() * 20) - 10;
+const randomVal = correctAnswer + (Math.random() > 0.5 ? 100 : 10) * (Math.floor(Math.random() * 5) + 1) + offset;
+if (randomVal > 0 && randomVal !== correctAnswer) {
+options.add(randomVal);
+}
+}
+return Array.from(options).sort(() => Math.random() - 0.5);
+};
+
+function App() {
+const [currentQuestion, setCurrentQuestion] = useState(0);
+const [score, setScore] = useState(0);
+const [showResult, setShowResult] = useState(false);
+const [selectedOption, setSelectedOption] = useState(null);
+const [isCorrect, setIsCorrect] = useState(null);
+const [currentOptions, setCurrentOptions] = useState([]);
+const [wrongAnswers, setWrongAnswers] = useState(0);
+const [lives, setLives] = useState(4); 
+
+useEffect(() => {
+if (currentQuestion < questions.length) {
+setCurrentOptions(generateOptions(questions[currentQuestion].a));
+}
+}, [currentQuestion]);
+
+const handleOptionClick = (option) => {
+if (selectedOption !== null) return; 
+
+const correctAnswer = questions[currentQuestion].a;
+setSelectedOption(option);
+
+const correct = option === correctAnswer;
+setIsCorrect(correct);
+
+let currentLives = lives;
+
+if (correct) {
+setScore(score + 1);
+} else {
+setWrongAnswers(wrongAnswers + 1);
+currentLives -= 1;
+setLives(currentLives);
+}
+
+setTimeout(() => {
+if (currentLives === 0 || currentQuestion === questions.length - 1) {
+setShowResult(true);
+} else {
+setCurrentQuestion(currentQuestion + 1);
+setSelectedOption(null);
+setIsCorrect(null);
+}
+}, 1500);
+};
+
+const restartQuiz = () => {
+setCurrentQuestion(0);
+setScore(0);
+setWrongAnswers(0);
+setLives(4); 
+setShowResult(false);
+setSelectedOption(null);
+setIsCorrect(null);
+setCurrentOptions(generateOptions(questions[0].a));
+};
+
+const bgStyle = {
+backgroundImage: 'linear-gradient(#e5e7eb 1px, transparent 1px), linear-gradient(90deg, #e5e7eb 1px, transparent 1px)',
+backgroundSize: '40px 40px',
+};
+
+const buttonColors = [
+"bg-[#3b82f6] shadow-[0_6px_0_#1d4ed8] active:shadow-none active:translate-y-[6px]", // Mavi
+"bg-[#e14d95] shadow-[0_6px_0_#be185d] active:shadow-none active:translate-y-[6px]", // Pembe
+"bg-[#4ade80] shadow-[0_6px_0_#15803d] active:shadow-none active:translate-y-[6px]", // Yeşil
+"bg-[#f59e0b] shadow-[0_6px_0_#b45309] active:shadow-none active:translate-y-[6px]", // Turuncu
+];
+
+if (showResult) {
+return (
+<div className="min-h-screen bg-white flex items-center justify-center p-4 relative overflow-hidden" style={bgStyle}>
+<div className="bg-white rounded-3xl shadow-xl w-full max-w-md p-8 text-center border-4 border-white/50 relative z-10">
+<div className="mb-6 flex justify-center">
+{lives > 0 && score > 5 ? (
+<div className="w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center animate-bounce">
+<Icons.Award className="w-12 h-12 text-yellow-500" />
+</div>
+) : (
+<div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center">
+{lives === 0 ? <Icons.X className="w-12 h-12 text-red-500" /> : <Icons.Check className="w-12 h-12 text-blue-500" />}
+</div>
+)}
+</div>
+
+<h2 className="text-3xl font-bold text-slate-800 mb-2">
+{lives === 0 ? "Oyun Bitti!" : "Harika İş!"}
+</h2>
+<p className="text-slate-500 mb-8 text-lg">
+{lives === 0 ? "Canların tükendi." : "Testi tamamladın."}
+</p>
+
+<div className="grid grid-cols-2 gap-4 mb-8">
+<div className="bg-green-50 p-4 rounded-2xl">
+<p className="text-sm text-green-600 font-bold uppercase tracking-wider">Doğru</p>
+<p className="text-3xl font-bold text-green-700">{score}</p>
+</div>
+<div className="bg-red-50 p-4 rounded-2xl">
+<p className="text-sm text-red-600 font-bold uppercase tracking-wider">Yanlış</p>
+<p className="text-3xl font-bold text-red-700">{wrongAnswers}</p>
+</div>
+</div>
+
+<button 
+onClick={restartQuiz}
+className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold text-xl shadow-[0_4px_0_rgb(29,78,216)] active:shadow-none active:translate-y-[4px] transition-all flex items-center justify-center gap-2"
+>
+<Icons.RefreshCw className="w-6 h-6" />
+Tekrar Oyna
+</button>
+</div>
+</div>
+);
+}
+
+const currentQData = questions[currentQuestion];
+
+return (
+<div className="min-h-screen bg-white flex flex-col items-center justify-center p-4 relative" style={bgStyle}>
+
+{/* Main Card */}
+<div className="w-full max-w-md bg-white rounded-[32px] shadow-2xl overflow-hidden border border-slate-100 relative">
+
+{/* Header Bar */}
+<div className="p-6 flex justify-between items-center relative z-10">
+{/* Lives as Pencils */}
+<div className="flex gap-1.5">
+{[...Array(4)].map((_, i) => (
+<Icons.Pencil 
+key={i} 
+className={`w-6 h-6 transform -rotate-45 transition-colors duration-300 ${i < lives ? "fill-yellow-400 text-yellow-600" : "fill-slate-100 text-slate-200"}`} 
+/>
+))}
+</div>
+
+{/* Question Counter */}
+<div className="bg-slate-100 px-4 py-1.5 rounded-full font-bold text-slate-500 text-sm tracking-wide">
+{currentQuestion + 1} / {questions.length}
+</div>
+</div>
+
+{/* Question Area */}
+<div className="px-6 py-8 text-center bg-white relative">
+<h1 className="text-5xl md:text-6xl font-extrabold text-[#1e3a8a] tracking-tight">
+{currentQData.q} = ?
+</h1>
+
+{/* Feedback Overlay */}
+{selectedOption !== null && (
+<div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none bg-white/80 backdrop-blur-sm rounded-xl">
+<div className={`text-5xl md:text-6xl font-black tracking-wider transform scale-110 transition-all duration-300 drop-shadow-md ${isCorrect ? 'text-green-600' : 'text-red-600'}`}>
+{isCorrect ? 'DOĞRU!' : 'YANLIŞ!'}
+</div>
+</div>
+)}
+</div>
+
+{/* Options Grid */}
+<div className="p-6 pt-2 pb-8 grid grid-cols-2 gap-4 md:gap-6 bg-white">
+{currentOptions.map((option, idx) => {
+const isSelected = selectedOption === option;
+const isCorrectAnswer = option === currentQData.a;
+
+let btnClass = `h-24 md:h-28 rounded-2xl text-3xl md:text-4xl font-bold text-white transition-all duration-200 flex items-center justify-center relative `;
+
+if (selectedOption !== null) {
+if (isCorrectAnswer) {
+btnClass = `h-24 md:h-28 rounded-2xl text-3xl md:text-4xl font-bold text-white transition-all flex items-center justify-center relative bg-green-500 shadow-none ring-4 ring-green-300 scale-105 z-10`;
+} else if (isSelected && !isCorrectAnswer) {
+btnClass = `h-24 md:h-28 rounded-2xl text-3xl md:text-4xl font-bold text-white transition-all flex items-center justify-center relative bg-red-500 shadow-none opacity-50`;
+} else {
+btnClass += `${buttonColors[idx % 4].split(' ')[0]} opacity-30 shadow-none`; 
+}
+} else {
+btnClass += buttonColors[idx % 4];
+}
+
+return (
+<button
+key={idx}
+onClick={() => handleOptionClick(option)}
+disabled={selectedOption !== null}
+className={btnClass}
+>
+{option}
+{selectedOption !== null && isCorrectAnswer && (
+<div className="absolute top-2 right-2 bg-white/30 rounded-full p-1">
+<Icons.Check className="w-5 h-5 text-white" />
+</div>
+)}
+</button>
+);
+})}
+</div>
+</div>
+
+<div className="mt-8 text-slate-400 text-sm font-semibold tracking-wide uppercase">
+4. Sınıf Çarpma İşlemi
+</div>
+</div>
+);
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
